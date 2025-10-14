@@ -6,43 +6,60 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// 🔹 Маршрут для генерации
+// ✅ Проверка доступности
+app.get("/", (req, res) => {
+  res.send("✅ Suno Proxy working");
+});
+
+// ✅ Генерация трека
 app.post("/api/v1/generate", async (req, res) => {
   try {
-    const response = await fetch("https://api.sunoapi.org/api/v1/generate", {
+    console.log("🎵 POST /api/v1/generate вызван");
+    const r = await fetch("https://api.sunoapi.org/api/v1/generate", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + process.env.SUNO_API_KEY,
+        Authorization: `Bearer ${process.env.SUNO_API_KEY}`,
       },
       body: JSON.stringify(req.body),
     });
 
-    const data = await response.text(); // Suno иногда возвращает text
-    res.status(response.status).send(data);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: error.message });
+    const data = await r.text();
+    res.status(r.status).send(data);
+  } catch (e) {
+    console.error("❌ Ошибка при генерации:", e.message);
+    res.status(500).json({ error: e.message });
   }
 });
 
-// 🔹 Маршрут для проверки статуса генерации
+// ✅ Проверка статуса задачи
 app.get("/api/record-info", async (req, res) => {
   try {
-    const response = await fetch(
-      `https://api.sunoapi.org/api/v1/generate/record-info?taskId=${req.query.taskId}`,
+    console.log("🛰 GET /api/record-info вызван");
+    const taskId = req.query.taskId;
+    const r = await fetch(
+      `https://api.sunoapi.org/api/v1/generate/record-info?taskId=${taskId}`,
       {
-        headers: { "Authorization": "Bearer " + process.env.SUNO_API_KEY },
+        headers: { Authorization: `Bearer ${process.env.SUNO_API_KEY}` },
       }
     );
-    const data = await response.text();
-    res.status(response.status).send(data);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ error: error.message });
+    const data = await r.text();
+    res.status(r.status).send(data);
+  } catch (e) {
+    console.error("❌ Ошибка при получении статуса:", e.message);
+    res.status(500).json({ error: e.message });
   }
 });
 
-// 🔹 Проверка доступности
-app.get("/", (req, res) => res.send("✅ Suno Proxy working"));
-app.listen(3000, () => console.log("Server running on port 3000"));
+// ✅ Листинг маршрутов для проверки
+app._router.stack.forEach((r) => {
+  if (r.route && r.route.path) {
+    console.log("➡️ Route:", Object.keys(r.route.methods)[0].toUpperCase(), r.route.path);
+  }
+});
+
+// 🚀 Запуск сервера
+app.listen(3000, () => {
+  console.log("🚀 Server running on port 3000");
+  console.log("🌐 Proxy URL: https://suno-proxy-cckt.onrender.com");
+});
