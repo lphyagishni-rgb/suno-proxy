@@ -58,8 +58,10 @@ app._router.stack.forEach((r) => {
   }
 });
 
-// 🚀 Запуск сервера
-app.listen(3000, () => {
-  console.log("🚀 Server running on port 3000");
+// 🚀 Запуск
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
   console.log("🌐 Proxy URL: https://suno-proxy-cckt.onrender.com");
 });
+
